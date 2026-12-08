@@ -200,7 +200,15 @@
             </tr>
             <tr>
               <td><code>storage</code></td>
-              <td>仅使用浏览器本机 <code>chrome.storage.local</code> 与 <code>chrome.storage.session</code> 保存用户确认的账号昵称绑定记忆（防误填错号）及当前填稿任务的短暂进度摘要（15 分钟自动过期）。</td>
+              <td>仅使用浏览器本机 <code>chrome.storage.local</code>、<code>chrome.storage.session</code> 与本机 IndexedDB 保存用户确认的账号昵称绑定记忆（防误填错号）、当前填稿任务的短暂进度摘要及任务执行期间的临时离线草稿与配图缓存；任务完成、取消、阻断或过期后立即自动清除临时草稿与配图缓存，绝不保存第三方平台凭据。</td>
+            </tr>
+            <tr>
+              <td><code>alarms</code></td>
+              <td>用于在 Manifest V3 Service Worker 被浏览器休眠回收后可靠唤醒并续跑在途填稿任务，并在无在途任务时立即清理闹钟，不常驻后台空转，不采集或外传任何数据。</td>
+            </tr>
+            <tr>
+              <td><code>notifications</code></td>
+              <td>用于在工作台标签页已关闭或最小化后，向用户发送本机填稿完成、需登录官网或任务已停止的系统提醒（点击可聚焦对应官网标签页）；通知仅含平台名与状态文案，不含正文或敏感隐私，且工作台标签页存活时不重复弹窗。</td>
             </tr>
             <tr>
               <td>精确主机权限（<code>host_permissions</code>）</td>
@@ -243,8 +251,8 @@
       <h2>6. 数据留存期限、用户控制与卸载清理</h2>
       <ul>
         <li><strong>服务器零留存平台凭据：</strong>智策服务器永不存储用户的第三方创作平台 Cookie、密码或登录会话。文章草稿与配图仅在用户主动触发填稿时按次流转，不作为本地扩展持久化副本长期滞留。</li>
-        <li><strong>本机暂存自动失效：</strong>当前填稿任务进度摘要保存在浏览器本机暂存中，15 分钟后或关闭对应标签页后自动失效清理。</li>
-        <li><strong>随时解绑与一键彻底清除：</strong>您可在智策工作台「媒体账号」页面随时解除任意平台账号的本地绑定记忆，或在浏览器扩展管理页（<code>edge://extensions</code> / <code>chrome://extensions</code>）随时停用或卸载「智策本地发布助手」。卸载后，浏览器将立即彻底清除本扩展保存在本机的全部本地存储数据。</li>
+        <li><strong>本机暂存自动失效与终态即清：</strong>当前填稿任务进度摘要及任务执行期间的临时离线草稿/配图缓存仅保存在浏览器本机（<code>chrome.storage</code> / IndexedDB），任务完成、取消、阻断或超时（最长 45 分钟）后立即自动彻底清除，绝不长期滞留。</li>
+        <li><strong>随时解绑与一键彻底清除：</strong>您可在智策工作台「媒体账号」页面随时解除任意平台账号的本地绑定记忆，或在浏览器扩展管理页（<code>edge://extensions</code> / <code>chrome://extensions</code>）随时停用或卸载「智策本地发布助手」。卸载后，浏览器将立即彻底清除本扩展保存在本机 <code>chrome.storage</code> 与 IndexedDB 中的全部本地存储数据。</li>
       </ul>
 
       <h2>7. 隐私政策更新与联系方式</h2>
@@ -259,7 +267,7 @@
         <ul>
           <li><strong>Purpose &amp; Human-in-the-Loop Publishing:</strong> Assists companies in verifying the displayed account nickname and auto-filling approved draft titles, body text, and images into their own logged-in browser tabs on 9 supported creator platforms. The extension <strong>never</strong> automatically clicks the final Publish button; every publication is manually reviewed and submitted by the human user.</li>
           <li><strong>Zero Credential or Cookie Collection:</strong> Platform login sessions remain strictly inside the user's local browser. The extension does not request <code>cookies</code>, <code>history</code>, <code>webRequest</code>, or broad host permissions, and never reads, captures, transmits, or stores passwords, cookies, authentication tokens, or unrelated browsing history.</li>
-          <li><strong>Least-Privilege Permissions:</strong> Requests only <code>tabs</code> (open/verify allowed creator tabs), <code>scripting</code> (inject locally bundled static scripts upon explicit user click; zero remotely hosted code), <code>storage</code> (local browser storage for user-confirmed nickname reminders and short-lived 15-minute fill task status), exact HTTPS <code>host_permissions</code> (<code>https://m.zhicequanyu.com/*</code> plus 15 exact creator platform HTTPS subdomains), and <code>externally_connectable</code> strictly limited to <code>https://m.zhicequanyu.com/*</code>.</li>
+          <li><strong>Least-Privilege Permissions:</strong> Requests only <code>tabs</code> (open/verify allowed creator tabs), <code>scripting</code> (inject locally bundled static scripts upon explicit user click; zero remotely hosted code), <code>storage</code> (local browser storage and IndexedDB for user-confirmed nickname reminders, short-lived fill task status, and transient offline draft/image cache immediately purged on completion, cancellation, block, or expiry), <code>alarms</code> (reliably wake the Manifest V3 service worker to resume in-progress fills and cleared immediately when idle; zero background tracking), <code>notifications</code> (local completion/login/stopped status notifications when the workspace tab is closed or minimized; status text only, no article body or private data, deduplicated when the workspace tab is active), exact HTTPS <code>host_permissions</code> (<code>https://m.zhicequanyu.com/*</code> plus 15 exact creator platform HTTPS subdomains), and <code>externally_connectable</code> strictly limited to <code>https://m.zhicequanyu.com/*</code>.</li>
           <li><strong>Data Retention &amp; Contact:</strong> Zero server-side retention of third-party creator credentials. Uninstalling the extension in <code>edge://extensions</code> permanently removes all local extension storage. Official website: <a href="https://m.zhicequanyu.com/" target="_blank" rel="noopener noreferrer">https://m.zhicequanyu.com</a>. Before the production workspace goes live, reviewers may refer to the accompanying demo video.</li>
         </ul>
       </section>
